@@ -14,6 +14,7 @@ class TodoCoursesEditor extends HTMLElement {
     this._expandedUid = null;
     this._completedOpen = false;
     this._bulkOpen = false;
+    this._addOpen = false;
     this._loading = false;
   }
 
@@ -261,11 +262,18 @@ class TodoCoursesEditor extends HTMLElement {
           border-radius: 8px;
           background: var(--secondary-background-color);
         }
-        .more-details summary, .completed-section summary {
+        .more-details summary, .completed-section summary, .add-section summary {
           cursor: pointer;
           font-size: 0.85rem;
           font-weight: 500;
           color: var(--secondary-text-color);
+        }
+        .add-section {
+          margin-bottom: 16px;
+        }
+        .add-section .add-form {
+          margin-bottom: 0;
+          margin-top: 8px;
         }
         .completed-section {
           margin-top: 8px;
@@ -409,6 +417,8 @@ class TodoCoursesEditor extends HTMLElement {
         <h2>${this._escapeHtml(this.config.title)}</h2>
 
         ${this.config.hide_create ? "" : `
+        <details class="add-section"${this._addOpen ? " open" : ""}>
+          <summary>➕ Nouvel article</summary>
         <form class="add-form" id="addForm">
           <div class="field">
             <label>Nouvel article (item)</label>
@@ -440,6 +450,7 @@ class TodoCoursesEditor extends HTMLElement {
         <datalist id="desc-list">
           ${descOptions}
         </datalist>
+        </details>
         `}
 
         ${this._bulkOpen ? `
@@ -520,6 +531,12 @@ class TodoCoursesEditor extends HTMLElement {
     if (completedSection) {
       completedSection.addEventListener("toggle", () => {
         this._completedOpen = completedSection.open;
+      });
+    }
+    const addSection = root.querySelector(".add-section");
+    if (addSection) {
+      addSection.addEventListener("toggle", () => {
+        this._addOpen = addSection.open;
       });
     }
     const addForm = root.getElementById("addForm");
