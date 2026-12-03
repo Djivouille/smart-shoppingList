@@ -18,6 +18,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout du dépôt (historique complet pour les notes auto)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Déterminer le tag à releaser
         id: tag
         run: |
