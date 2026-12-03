@@ -241,8 +241,22 @@ class TodoCoursesEditor extends HTMLElement {
         `;
       })
       .join("");
-    const itemsHtml = renderRows(activeItems);
     const completedHtml = renderRows(completedItems);
+    const byDesc = new Map();
+    activeItems.forEach((item) => {
+      const key = item.description || "";
+      if (!byDesc.has(key)) byDesc.set(key, []);
+      byDesc.get(key).push(item);
+    });
+    const groupKeys = [...byDesc.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+    const itemsHtml = groupKeys
+      .map((key) => {
+        const rows = renderRows(byDesc.get(key));
+        return key
+          ? `<div class="desc-group"><div class="desc-header">${this._escapeHtml(key)}</div>${rows}</div>`
+          : rows;
+      })
+      .join("");
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -277,6 +291,14 @@ class TodoCoursesEditor extends HTMLElement {
         }
         .completed-section {
           margin-top: 8px;
+        }
+        .desc-header {
+          font-weight: 600;
+          font-size: 0.9rem;
+          margin-top: 12px;
+        }
+        .desc-group .todo-row {
+          padding-left: 12px;
         }
         .field-row {
           display: flex;
