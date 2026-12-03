@@ -447,7 +447,6 @@ class TodoCoursesEditor extends HTMLElement {
           <h3>⚙️ Modifier les rayons en masse</h3>
           ${uniqueDescs.length ? uniqueDescs.map((d, idx) => `
           <div class="bulk-row">
-            <input type="checkbox" data-bulk-check="${idx}" checked />
             <span class="bulk-old">${this._escapeHtml(d)}</span>
             <input type="text" name="bulk_${idx}" value="${this._escapeHtml(d)}" />
           </div>`).join("") : "<p>Aucun rayon existant.</p>"}
@@ -478,9 +477,8 @@ class TodoCoursesEditor extends HTMLElement {
     if (!panel || !this._bulkDescs) return;
     const updates = [];
     this._bulkDescs.forEach((oldVal, idx) => {
-      const cb = panel.querySelector(`[data-bulk-check="${idx}"]`);
       const input = panel.querySelector(`[name="bulk_${idx}"]`);
-      if (!cb || !cb.checked || !input) return;
+      if (!input) return;
       const newVal = input.value.trim();
       if (!newVal || newVal === oldVal) return;
       this._items
