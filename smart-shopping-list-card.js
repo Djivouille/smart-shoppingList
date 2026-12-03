@@ -204,23 +204,26 @@ class TodoCoursesEditor extends HTMLElement {
                   <label>Description / Rayon / Notes (description)</label>
                   <input type="text" name="description" list="desc-list" value="${this._escapeHtml(item.description || "")}" />
                 </div>
-                <div class="field-grid">
-                  <div class="field">
-                    <label>Statut (status)</label>
-                    <select name="status">
-                      <option value="needs_action" ${item.status === "needs_action" ? "selected" : ""}>needs_action (À faire)</option>
-                      <option value="completed" ${item.status === "completed" ? "selected" : ""}>completed (Terminé)</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label>Date d'échéance (due_date)</label>
-                    <input type="date" name="due_date" value="${this._escapeHtml(date)}" />
-                  </div>
-                  <div class="field">
-                    <label>Date & Heure (due_datetime)</label>
-                    <input type="datetime-local" name="due_datetime" value="${this._escapeHtml(datetime)}" />
-                  </div>
+                <div class="field">
+                  <label>Statut (status)</label>
+                  <select name="status">
+                    <option value="needs_action" ${item.status === "needs_action" ? "selected" : ""}>needs_action (À faire)</option>
+                    <option value="completed" ${item.status === "completed" ? "selected" : ""}>completed (Terminé)</option>
+                  </select>
                 </div>
+                <details class="more-details">
+                  <summary>Plus de détails</summary>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>Date d'échéance (due_date)</label>
+                      <input type="date" name="due_date" value="${this._escapeHtml(date)}" />
+                    </div>
+                    <div class="field">
+                      <label>Date & Heure (due_datetime)</label>
+                      <input type="datetime-local" name="due_datetime" value="${this._escapeHtml(datetime)}" />
+                    </div>
+                  </div>
+                </details>
                 <div class="actions">
                   <button class="save-btn" data-save="${this._escapeHtml(item.uid || item.summary)}">Enregistrer</button>
                   <button class="cancel-btn" data-cancel="1">Annuler</button>
