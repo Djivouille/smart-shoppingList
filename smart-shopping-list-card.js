@@ -241,22 +241,25 @@ class TodoCoursesEditor extends HTMLElement {
         `;
       })
       .join("");
-    const completedHtml = renderRows(completedItems);
-    const byDesc = new Map();
-    activeItems.forEach((item) => {
-      const key = item.description || "";
-      if (!byDesc.has(key)) byDesc.set(key, []);
-      byDesc.get(key).push(item);
-    });
-    const groupKeys = [...byDesc.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
-    const itemsHtml = groupKeys
-      .map((key) => {
-        const rows = renderRows(byDesc.get(key));
-        return key
-          ? `<div class="desc-group"><div class="desc-header">${this._escapeHtml(key)}</div>${rows}</div>`
-          : rows;
-      })
-      .join("");
+    const renderGrouped = (items) => {
+      const byDesc = new Map();
+      items.forEach((item) => {
+        const key = item.description || "";
+        if (!byDesc.has(key)) byDesc.set(key, []);
+        byDesc.get(key).push(item);
+      });
+      const groupKeys = [...byDesc.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+      return groupKeys
+        .map((key) => {
+          const rows = renderRows(byDesc.get(key));
+          return key
+            ? `<div class="desc-group"><div class="desc-header">${this._escapeHtml(key)}</div>${rows}</div>`
+            : rows;
+        })
+        .join("");
+    };
+    const itemsHtml = renderGrouped(activeItems);
+    const completedHtml = renderGrouped(completedItems);
 
     this.shadowRoot.innerHTML = `
       <style>
