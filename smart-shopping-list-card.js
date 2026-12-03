@@ -218,6 +218,15 @@ class TodoCoursesEditor extends HTMLElement {
           border-radius: 8px;
           background: var(--secondary-background-color);
         }
+        .more-details summary {
+          cursor: pointer;
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: var(--secondary-text-color);
+        }
+        .more-details .field-grid {
+          margin-top: 8px;
+        }
         .field-grid {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -321,16 +330,19 @@ class TodoCoursesEditor extends HTMLElement {
             <label>Description / Rayon (description)</label>
             <input type="text" name="new_description" placeholder="Ex: Rayon Frais - 2 packs" />
           </div>
-          <div class="field-grid">
-            <div class="field">
-              <label>Date (due_date)</label>
-              <input type="date" name="new_due_date" />
+          <details class="more-details">
+            <summary>Plus de détails</summary>
+            <div class="field-grid">
+              <div class="field">
+                <label>Date (due_date)</label>
+                <input type="date" name="new_due_date" />
+              </div>
+              <div class="field">
+                <label>Date & Heure (due_datetime)</label>
+                <input type="datetime-local" name="new_due_datetime" />
+              </div>
             </div>
-            <div class="field">
-              <label>Date & Heure (due_datetime)</label>
-              <input type="datetime-local" name="new_due_datetime" />
-            </div>
-          </div>
+          </details>
           <button type="submit" class="add-btn">+ Ajouter avec tous les attributs</button>
         </form>
 
