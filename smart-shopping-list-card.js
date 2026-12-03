@@ -168,7 +168,9 @@ class TodoCoursesEditor extends HTMLElement {
       this.attachShadow({ mode: "open" });
     }
 
-    const uniqueDescs = [...new Set(this._items.map((i) => i.description).filter(Boolean))];
+    const uniqueDescs = [...new Set(this._items.map((i) => i.description).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b)
+    );
     this._bulkDescs = uniqueDescs;
     const descOptions = uniqueDescs
       .map((d) => `<option value="${this._escapeHtml(d)}"></option>`)
