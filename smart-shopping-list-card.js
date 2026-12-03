@@ -13,6 +13,7 @@ class TodoCoursesEditor extends HTMLElement {
     this._items = [];
     this._expandedUid = null;
     this._completedOpen = false;
+    this._bulkOpen = false;
     this._loading = false;
   }
 
@@ -167,7 +168,9 @@ class TodoCoursesEditor extends HTMLElement {
       this.attachShadow({ mode: "open" });
     }
 
-    const descOptions = [...new Set(this._items.map((i) => i.description).filter(Boolean))]
+    const uniqueDescs = [...new Set(this._items.map((i) => i.description).filter(Boolean))];
+    this._bulkDescs = uniqueDescs;
+    const descOptions = uniqueDescs
       .map((d) => `<option value="${this._escapeHtml(d)}"></option>`)
       .join("");
 
@@ -203,9 +206,12 @@ class TodoCoursesEditor extends HTMLElement {
                   <label>Nom de l'article (item)</label>
                   <input type="text" name="rename" placeholder="Ex: Lait demi-écrémé" value="${this._escapeHtml(item.summary)}" />
                 </div>
-                <div class="field">
-                  <label>Rayon (description)</label>
-                  <input type="text" name="description" list="desc-list" value="${this._escapeHtml(item.description || "")}" />
+                <div class="field-row">
+                  <div class="field">
+                    <label>Rayon (description)</label>
+                    <input type="text" name="description" list="desc-list" value="${this._escapeHtml(item.description || "")}" />
+                  </div>
+                  <button type="button" class="icon-btn gear-btn" data-bulk="1" title="Modifier les rayons en masse">⚙️</button>
                 </div>
                 <details class="more-details">
                   <summary>Plus de détails</summary>
@@ -261,6 +267,47 @@ class TodoCoursesEditor extends HTMLElement {
         }
         .completed-section {
           margin-top: 8px;
+        }
+        .field-row {
+          display: flex;
+          align-items: flex-end;
+          gap: 8px;
+        }
+        .field-row .field {
+          flex: 1;
+        }
+        .gear-btn {
+          font-size: 1.1rem;
+          padding: 6px 8px;
+        }
+        .bulk-panel {
+          padding: 12px;
+          margin-bottom: 16px;
+          border-radius: 8px;
+          background: var(--secondary-background-color);
+          display: grid;
+          gap: 8px;
+        }
+        .bulk-panel h3 {
+          margin: 0;
+          font-size: 1rem;
+          font-weight: 500;
+        }
+        .bulk-row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .bulk-old {
+          min-width: 140px;
+          font-size: 0.85rem;
+          color: var(--secondary-text-color);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .bulk-row input[type="text"] {
+          flex: 1;
         }
         .more-details .field-grid {
           margin-top: 8px;
@@ -365,9 +412,12 @@ class TodoCoursesEditor extends HTMLElement {
             <label>Nouvel article (item)</label>
             <input type="text" name="new_item" placeholder="Ex: Lait demi-écrémé" required />
           </div>
-          <div class="field">
-            <label>Rayon (description)</label>
-            <input type="text" name="new_description" list="desc-list" placeholder="Ex: Rayon Frais - 2 packs" />
+          <div class="field-row">
+            <div class="field">
+              <label>Rayon (description)</label>
+              <input type="text" name="new_description" list="desc-list" placeholder="Ex: Rayon Frais - 2 packs" />
+            </div>
+            <button type="button" class="icon-btn gear-btn" data-bulk="1" title="Modifier les rayons en masse">⚙️</button>
           </div>
           <details class="more-details">
             <summary>Plus de détails</summary>
@@ -390,6 +440,22 @@ class TodoCoursesEditor extends HTMLElement {
         </datalist>
         `}
 
+        ${this._bulkOpen ? `
+        <div class="bulk-panel">
+          <h3>⚙️ Modifier les rayons en masse</h3>
+          ${uniqueDescs.length ? uniqueDescs.map((d, idx) => `
+          <div class="bulk-row">
+            <input type="checkbox" data-bulk-check="${idx}" checked />
+            <span class="bulk-old">${this._escapeHtml(d)}</span>
+            <input type="text" name="bulk_${idx}" value="${this._escapeHtml(d)}" />
+          </div>`).join("") : "<p>Aucun rayon existant.</p>"}
+          <div class="actions">
+            <button type="button" class="save-btn" data-bulk-apply>Appliquer</button>
+            <button type="button" class="cancel-btn" data-bulk-cancel>Annuler</button>
+          </div>
+        </div>
+        ` : ""}
+
         <div class="items-list">
           ${itemsHtml || "<p>Aucun élément dans la liste.</p>"}
           ${this.config.hide_completed || !completedItems.length ? "" : `
@@ -405,8 +471,51 @@ class TodoCoursesEditor extends HTMLElement {
     this._bindEvents();
   }
 
+  async _applyBulk() {
+    const panel = this.shadowRoot.querySelector(".bulk-panel");
+    if (!panel || !this._bulkDescs) return;
+    const updates = [];
+    this._bulkDescs.forEach((oldVal, idx) => {
+      const cb = panel.querySelector(`[data-bulk-check="${idx}"]`);
+      const input = panel.querySelector(`[name="bulk_${idx}"]`);
+      if (!cb || !cb.checked || !input) return;
+      const newVal = input.value.trim();
+      if (!newVal || newVal === oldVal) return;
+      this._items
+        .filter((i) => i.description === oldVal)
+        .forEach((item) => {
+          updates.push(
+            this._hass.callService("todo", "update_item", {
+              entity_id: this.config.entity,
+              item: item.uid || item.summary,
+              description: newVal,
+            })
+          );
+        });
+    });
+    await Promise.all(updates);
+    this._bulkOpen = false;
+    await this._fetchItems();
+  }
+
   _bindEvents() {
     const root = this.shadowRoot;
+    root.querySelectorAll("[data-bulk]").forEach((btn) => {
+      btn.onclick = () => {
+        this._bulkOpen = !this._bulkOpen;
+        this._render();
+      };
+    });
+    const bulkApply = root.querySelector("[data-bulk-apply]");
+    if (bulkApply) {
+      bulkApply.onclick = () => this._applyBulk();
+    }
+    root.querySelectorAll("[data-bulk-cancel]").forEach((btn) => {
+      btn.onclick = () => {
+        this._bulkOpen = false;
+        this._render();
+      };
+    });
     const completedSection = root.querySelector(".completed-section");
     if (completedSection) {
       completedSection.addEventListener("toggle", () => {
