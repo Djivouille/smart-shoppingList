@@ -1,0 +1,44 @@
+# Smart Shopping List
+
+Carte Lovelace personnalisée pour Home Assistant permettant de gérer une liste de courses (entité `todo.*`) avec tous ses attributs : statut, date d'échéance (`due_date`), date/heure (`due_datetime`), description (rayon, notes, quantité...).
+
+## Fonctionnalités
+
+- Ajouter un article avec date, date/heure et description
+- Cocher / décocher un article (bascule `needs_action` / `completed`)
+- Éditer tous les attributs d'un article (renommage, statut, échéance, description)
+- Supprimer un article
+
+## Installation via HACS (recommandé)
+
+1. Ouvrez **HACS** dans Home Assistant
+2. Allez dans **Frontend** (cartes Lovelace)
+3. Cliquez sur les **trois points** en haut à droite → **Dépôts personnalisés**
+4. Ajoutez ce dépôt : `https://github.com/Djivouille/smart-shoppingList` (catégorie **Lovelace**)
+5. Recherchez **Smart Shopping List** et cliquez sur **Télécharger**
+6. Rechargez la page d'accueil (Ctrl+F5) si la ressource n'apparaît pas automatiquement
+
+## Installation manuelle
+
+1. Téléchargez `smart-shopping-list-card.js`
+2. Copiez-le dans `config/www/`
+3. Ajoutez la ressource dans **Paramètres → Tableaux de bord → Ressources** :
+   - URL : `/local/smart-shopping-list-card.js`
+   - Type : **Module JavaScript**
+
+## Configuration
+
+```yaml
+type: custom:todo-courses-editor
+entity: todo.courses
+title: "Ma liste de courses"
+```
+
+| Option   | Requis | Description                          |
+| -------- | ------ | ------------------------------------ |
+| `entity` | oui    | L'entité todo à éditer (ex: `todo.courses`) |
+| `title`  | non    | Titre affiché en haut de la carte    |
+
+## Licence
+
+MIT
