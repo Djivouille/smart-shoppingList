@@ -32,12 +32,20 @@ Carte Lovelace personnalisée pour Home Assistant permettant de gérer une liste
 type: custom:todo-courses-editor
 entity: todo.courses
 title: "Ma liste de courses"
+display_order: alpha_asc
+hide_completed: false
+hide_create: false
 ```
 
-| Option   | Requis | Description                          |
-| -------- | ------ | ------------------------------------ |
-| `entity` | oui    | L'entité todo à éditer (ex: `todo.courses`) |
-| `title`  | non    | Titre affiché en haut de la carte    |
+| Option           | Requis | Défaut      | Description                                                              |
+| ---------------- | ------ | ----------- | ------------------------------------------------------------------------ |
+| `entity`         | oui    | —           | L'entité todo à éditer (ex: `todo.courses`)                              |
+| `title`          | non    | « Éditeur complet - Courses » | Titre affiché en haut de la carte                        |
+| `display_order`  | non    | `alpha_asc` | Ordre d'affichage : `none`, `alpha_asc`, `alpha_desc`, `duedate_asc`, `duedate_desc` |
+| `hide_completed` | non    | `false`     | Masque la section des tâches terminées                                   |
+| `hide_create`    | non    | `false`     | Masque le formulaire de création d'un élément                            |
+
+Toutes les options sont aussi réglables via l'éditeur graphique de la carte.
 
 ## Licence
 

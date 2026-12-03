@@ -5,6 +5,9 @@ class TodoCoursesEditor extends HTMLElement {
     }
     this.config = {
       title: "Éditeur complet - Courses",
+      display_order: "alpha_asc",
+      hide_completed: false,
+      hide_create: false,
       ...config,
     };
     this._items = [];
@@ -124,6 +127,30 @@ class TodoCoursesEditor extends HTMLElement {
     return { date: due.slice(0, 10), datetime: "" };
   }
 
+  _sortItems(items) {
+    const order = this.config.display_order || "alpha_asc";
+    if (order === "none") return [...items];
+    const sorted = [...items];
+    if (order === "alpha_asc" || order === "alpha_desc") {
+      sorted.sort((a, b) => a.summary.localeCompare(b.summary));
+      if (order === "alpha_desc") sorted.reverse();
+    } else if (order === "duedate_asc" || order === "duedate_desc") {
+      sorted.sort((a, b) => {
+        if (!a.due && !b.due) return a.summary.localeCompare(b.summary);
+        if (!a.due) return 1;
+        if (!b.due) return -1;
+        return a.due < b.due ? -1 : a.due > b.due ? 1 : a.summary.localeCompare(b.summary);
+      });
+      if (order === "duedate_desc") {
+        const dated = sorted.filter((i) => i.due);
+        const undated = sorted.filter((i) => !i.due);
+        dated.reverse();
+        return [...dated, ...undated];
+      }
+    }
+    return sorted;
+  }
+
   _escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -141,7 +168,10 @@ class TodoCoursesEditor extends HTMLElement {
       .map((d) => `<option value="${this._escapeHtml(d)}"></option>`)
       .join("");
 
-    const itemsHtml = this._items
+    const sortedItems = this._sortItems(this._items);
+    const activeItems = sortedItems.filter((i) => i.status !== "completed");
+    const completedItems = sortedItems.filter((i) => i.status === "completed");
+    const renderRows = (items) => items
       .map((item) => {
         const isExpanded = this._expandedUid === (item.uid || item.summary);
         const isCompleted = item.status === "completed";
@@ -203,6 +233,8 @@ class TodoCoursesEditor extends HTMLElement {
         `;
       })
       .join("");
+    const itemsHtml = renderRows(activeItems);
+    const completedHtml = renderRows(completedItems);
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -222,11 +254,14 @@ class TodoCoursesEditor extends HTMLElement {
           border-radius: 8px;
           background: var(--secondary-background-color);
         }
-        .more-details summary {
+        .more-details summary, .completed-section summary {
           cursor: pointer;
           font-size: 0.85rem;
           font-weight: 500;
           color: var(--secondary-text-color);
+        }
+        .completed-section {
+          margin-top: 8px;
         }
         .more-details .field-grid {
           margin-top: 8px;
@@ -325,6 +360,7 @@ class TodoCoursesEditor extends HTMLElement {
       <ha-card>
         <h2>${this._escapeHtml(this.config.title)}</h2>
 
+        ${this.config.hide_create ? "" : `
         <form class="add-form" id="addForm">
           <div class="field">
             <label>Nouvel article (item)</label>
@@ -353,9 +389,16 @@ class TodoCoursesEditor extends HTMLElement {
         <datalist id="desc-list">
           ${descOptions}
         </datalist>
+        `}
 
         <div class="items-list">
           ${itemsHtml || "<p>Aucun élément dans la liste.</p>"}
+          ${this.config.hide_completed || !completedItems.length ? "" : `
+          <details class="completed-section">
+            <summary>Tâches terminées (${completedItems.length})</summary>
+            ${completedHtml}
+          </details>
+          `}
         </div>
       </ha-card>
     `;
@@ -419,8 +462,82 @@ class TodoCoursesEditor extends HTMLElement {
   getCardSize() {
     return 5;
   }
+
+  getStubConfig() {
+    return { entity: "", display_order: "alpha_asc", hide_completed: false, hide_create: false };
+  }
+
+  getConfigElement() {
+    return document.createElement("todo-courses-editor-config");
+  }
+}
+
+class TodoCoursesEditorConfig extends HTMLElement {
+  setConfig(config) {
+    this._config = {
+      display_order: "alpha_asc",
+      hide_completed: false,
+      hide_create: false,
+      ...config,
+    };
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+      this.shadowRoot.innerHTML = `
+        <style>
+          .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+          label { font-size: 0.85rem; color: var(--secondary-text-color); }
+          input[type="text"], select {
+            padding: 6px 8px; border-radius: 6px;
+            border: 1px solid var(--divider-color);
+            background: var(--card-background-color); color: var(--primary-text-color);
+          }
+          .check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        </style>
+        <div class="field">
+          <label>Entité todo (entity)</label>
+          <input type="text" name="entity" placeholder="todo.courses" />
+        </div>
+        <div class="field">
+          <label>Ordre d'affichage (display_order)</label>
+          <select name="display_order">
+            <option value="none">none (ordre de la liste)</option>
+            <option value="alpha_asc">alpha_asc (A → Z)</option>
+            <option value="alpha_desc">alpha_desc (Z → A)</option>
+            <option value="duedate_asc">duedate_asc (échéance croissante)</option>
+            <option value="duedate_desc">duedate_desc (échéance décroissante)</option>
+          </select>
+        </div>
+        <div class="check">
+          <input type="checkbox" name="hide_completed" id="cfg-hide-completed" />
+          <label for="cfg-hide-completed">Masquer la section des tâches terminées (hide_completed)</label>
+        </div>
+        <div class="check">
+          <input type="checkbox" name="hide_create" id="cfg-hide-create" />
+          <label for="cfg-hide-create">Masquer le formulaire de création (hide_create)</label>
+        </div>
+      `;
+      const root = this.shadowRoot;
+      root.querySelector('[name="entity"]').addEventListener("input", (e) => this._changed({ entity: e.target.value }));
+      root.querySelector('[name="display_order"]').addEventListener("change", (e) => this._changed({ display_order: e.target.value }));
+      root.querySelector('[name="hide_completed"]').addEventListener("change", (e) => this._changed({ hide_completed: e.target.checked }));
+      root.querySelector('[name="hide_create"]').addEventListener("change", (e) => this._changed({ hide_create: e.target.checked }));
+    }
+    const root = this.shadowRoot;
+    root.querySelector('[name="entity"]').value = this._config.entity || "";
+    root.querySelector('[name="display_order"]').value = this._config.display_order;
+    root.querySelector('[name="hide_completed"]').checked = !!this._config.hide_completed;
+    root.querySelector('[name="hide_create"]').checked = !!this._config.hide_create;
+  }
+
+  _changed(patch) {
+    this._config = { ...this._config, ...patch };
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+  }
 }
 
 if (!customElements.get("todo-courses-editor")) {
   customElements.define("todo-courses-editor", TodoCoursesEditor);
+}
+if (!customElements.get("todo-courses-editor-config")) {
+  customElements.define("todo-courses-editor-config", TodoCoursesEditorConfig);
 }
