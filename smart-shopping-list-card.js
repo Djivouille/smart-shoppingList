@@ -150,8 +150,8 @@ class TodoCoursesEditor extends HTMLElement {
               <div class="row-main" data-expand="${this._escapeHtml(item.uid || item.summary)}">
                 <div class="summary">${this._escapeHtml(item.summary)}</div>
                 <div class="meta">
-                  ${item.description ? `<span class="badge desc">${this._escapeHtml(item.description)}</span>` : ""}
                   ${item.due ? `<span class="badge due">📅 ${this._escapeHtml(item.due)}</span>` : ""}
+                  ${item.description ? `<span class="badge desc">${this._escapeHtml(item.description)}</span>` : ""}
                 </div>
               </div>
               <button class="icon-btn edit-btn" data-expand="${this._escapeHtml(item.uid || item.summary)}" title="Éditer tous les attributs">✏️</button>
@@ -165,6 +165,10 @@ class TodoCoursesEditor extends HTMLElement {
                 <div class="field">
                   <label>Nom (rename)</label>
                   <input type="text" name="rename" value="${this._escapeHtml(item.summary)}" />
+                </div>
+                <div class="field">
+                  <label>Description / Rayon / Notes (description)</label>
+                  <textarea name="description" rows="2">${this._escapeHtml(item.description || "")}</textarea>
                 </div>
                 <div class="field-grid">
                   <div class="field">
@@ -182,10 +186,6 @@ class TodoCoursesEditor extends HTMLElement {
                     <label>Date & Heure (due_datetime)</label>
                     <input type="datetime-local" name="due_datetime" value="${this._escapeHtml(datetime)}" />
                   </div>
-                </div>
-                <div class="field">
-                  <label>Description / Rayon / Notes (description)</label>
-                  <textarea name="description" rows="2">${this._escapeHtml(item.description || "")}</textarea>
                 </div>
                 <div class="actions">
                   <button class="save-btn" data-save="${this._escapeHtml(item.uid || item.summary)}">Enregistrer</button>
@@ -317,6 +317,10 @@ class TodoCoursesEditor extends HTMLElement {
             <label>Nouvel article (item)</label>
             <input type="text" name="new_item" placeholder="Ex: Lait demi-écrémé" required />
           </div>
+          <div class="field">
+            <label>Description / Rayon (description)</label>
+            <input type="text" name="new_description" placeholder="Ex: Rayon Frais - 2 packs" />
+          </div>
           <div class="field-grid">
             <div class="field">
               <label>Date (due_date)</label>
@@ -326,10 +330,6 @@ class TodoCoursesEditor extends HTMLElement {
               <label>Date & Heure (due_datetime)</label>
               <input type="datetime-local" name="new_due_datetime" />
             </div>
-          </div>
-          <div class="field">
-            <label>Description / Rayon (description)</label>
-            <input type="text" name="new_description" placeholder="Ex: Rayon Frais - 2 packs" />
           </div>
           <button type="submit" class="add-btn">+ Ajouter avec tous les attributs</button>
         </form>
