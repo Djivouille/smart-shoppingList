@@ -365,7 +365,7 @@ class TodoCoursesEditor extends HTMLElement {
             <input type="text" name="new_item" placeholder="Ex: Lait demi-écrémé" required />
           </div>
           <div class="field">
-            <label>Description / Rayon (description)</label>
+            <label>Rayon (description)</label>
             <input type="text" name="new_description" list="desc-list" placeholder="Ex: Rayon Frais - 2 packs" />
           </div>
           <details class="more-details">
@@ -381,7 +381,7 @@ class TodoCoursesEditor extends HTMLElement {
               </div>
             </div>
           </details>
-          <button type="submit" class="add-btn">+ Ajouter avec tous les attributs</button>
+          <button type="submit" class="add-btn">Ajouter</button>
         </form>
 
         <datalist id="desc-list">
