@@ -243,17 +243,15 @@ class TodoCoursesEditor extends HTMLElement {
     const renderGrouped = (items) => {
       const byDesc = new Map();
       items.forEach((item) => {
-        const key = item.description || "";
+        const key = item.description || "00 - A classer";
         if (!byDesc.has(key)) byDesc.set(key, []);
         byDesc.get(key).push(item);
       });
-      const groupKeys = [...byDesc.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+      const groupKeys = [...byDesc.keys()].sort((a, b) => a.localeCompare(b));
       return groupKeys
         .map((key) => {
           const rows = renderRows(byDesc.get(key));
-          return key
-            ? `<div class="desc-group"><div class="desc-header">${this._escapeHtml(key)}</div>${rows}</div>`
-            : rows;
+          return `<div class="desc-group"><div class="desc-header">${this._escapeHtml(key)}</div>${rows}</div>`;
         })
         .join("");
     };
