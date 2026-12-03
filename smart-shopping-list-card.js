@@ -137,6 +137,10 @@ class TodoCoursesEditor extends HTMLElement {
       this.attachShadow({ mode: "open" });
     }
 
+    const descOptions = [...new Set(this._items.map((i) => i.description).filter(Boolean))]
+      .map((d) => `<option value="${this._escapeHtml(d)}"></option>`)
+      .join("");
+
     const itemsHtml = this._items
       .map((item) => {
         const isExpanded = this._expandedUid === (item.uid || item.summary);
@@ -168,7 +172,7 @@ class TodoCoursesEditor extends HTMLElement {
                 </div>
                 <div class="field">
                   <label>Description / Rayon / Notes (description)</label>
-                  <textarea name="description" rows="2">${this._escapeHtml(item.description || "")}</textarea>
+                  <input type="text" name="description" list="desc-list" value="${this._escapeHtml(item.description || "")}" />
                 </div>
                 <div class="field-grid">
                   <div class="field">
@@ -328,7 +332,7 @@ class TodoCoursesEditor extends HTMLElement {
           </div>
           <div class="field">
             <label>Description / Rayon (description)</label>
-            <input type="text" name="new_description" placeholder="Ex: Rayon Frais - 2 packs" />
+            <input type="text" name="new_description" list="desc-list" placeholder="Ex: Rayon Frais - 2 packs" />
           </div>
           <details class="more-details">
             <summary>Plus de détails</summary>
@@ -345,6 +349,10 @@ class TodoCoursesEditor extends HTMLElement {
           </details>
           <button type="submit" class="add-btn">+ Ajouter avec tous les attributs</button>
         </form>
+
+        <datalist id="desc-list">
+          ${descOptions}
+        </datalist>
 
         <div class="items-list">
           ${itemsHtml || "<p>Aucun élément dans la liste.</p>"}
