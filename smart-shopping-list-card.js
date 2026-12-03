@@ -75,7 +75,7 @@ class TodoCoursesEditor extends HTMLElement {
 
   async _updateItem(uid, originalSummary, container) {
     const rename = container.querySelector('[name="rename"]').value.trim();
-    const status = container.querySelector('[name="status"]').value;
+    const statusEl = container.querySelector('[name="status"]');
     const dueDate = container.querySelector('[name="due_date"]').value;
     const dueDatetime = container.querySelector('[name="due_datetime"]').value;
     const description = container.querySelector('[name="description"]').value;
@@ -83,9 +83,11 @@ class TodoCoursesEditor extends HTMLElement {
     const payload = {
       entity_id: this.config.entity,
       item: uid || originalSummary,
-      status,
       description,
     };
+    if (statusEl) {
+      payload.status = statusEl.value;
+    }
 
     if (rename && rename !== originalSummary) {
       payload.rename = rename;
@@ -203,13 +205,6 @@ class TodoCoursesEditor extends HTMLElement {
                 <div class="field">
                   <label>Description / Rayon / Notes (description)</label>
                   <input type="text" name="description" list="desc-list" value="${this._escapeHtml(item.description || "")}" />
-                </div>
-                <div class="field">
-                  <label>Statut (status)</label>
-                  <select name="status">
-                    <option value="needs_action" ${item.status === "needs_action" ? "selected" : ""}>needs_action (À faire)</option>
-                    <option value="completed" ${item.status === "completed" ? "selected" : ""}>completed (Terminé)</option>
-                  </select>
                 </div>
                 <details class="more-details">
                   <summary>Plus de détails</summary>
