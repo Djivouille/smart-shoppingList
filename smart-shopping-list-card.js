@@ -197,8 +197,8 @@ class TodoCoursesEditor extends HTMLElement {
                 ? `
               <div class="edit-panel" data-panel="${this._escapeHtml(item.uid || item.summary)}">
                 <div class="field">
-                  <label>Nom (rename)</label>
-                  <input type="text" name="rename" value="${this._escapeHtml(item.summary)}" />
+                  <label>Nom de l'article (rename)</label>
+                  <input type="text" name="rename" placeholder="Ex: Lait demi-écrémé" value="${this._escapeHtml(item.summary)}" />
                 </div>
                 <div class="field">
                   <label>Description / Rayon / Notes (description)</label>
