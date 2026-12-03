@@ -1,5 +1,6 @@
 {
   "name": "Smart Shopping List",
+  "filename": "smart-shopping-list-card.js",
   "render_readme": true,
   "country": ["FR"]
 }
