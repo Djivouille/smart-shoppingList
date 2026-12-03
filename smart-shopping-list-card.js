@@ -393,7 +393,7 @@ class TodoCoursesEditor extends HTMLElement {
           ${itemsHtml || "<p>Aucun élément dans la liste.</p>"}
           ${this.config.hide_completed || !completedItems.length ? "" : `
           <details class="completed-section">
-            <summary>Tâches terminées (${completedItems.length})</summary>
+            <summary>Terminés (${completedItems.length})</summary>
             ${completedHtml}
           </details>
           `}
