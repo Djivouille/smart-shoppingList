@@ -41,8 +41,17 @@ jobs:
             echo "La release $TAG existe déjà, rien à faire."
             exit 0
           fi
-          if [[ "$TAG" == *beta* ]]; then
-            gh release create "$TAG" --title "$TAG - Smart Shopping List" --generate-notes --prerelease
+          PREV_TAG=$(git describe --tags --abbrev=0 "$TAG"~1 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="$PREV_TAG..$TAG"
+            HEADER="## Synthèse des commits depuis $PREV_TAG"
           else
-            gh release create "$TAG" --title "$TAG - Smart Shopping List" --generate-notes
+            RANGE="$TAG"
+            HEADER="## Commits"
+          fi
+          { echo "$HEADER"; echo; git log --pretty="* %s" "$RANGE"; } > /tmp/notes.md
+          if [[ "$TAG" == *beta* ]]; then
+            gh release create "$TAG" --title "$TAG - Smart Shopping List" --notes-file /tmp/notes.md --prerelease
+          else
+            gh release create "$TAG" --title "$TAG - Smart Shopping List" --notes-file /tmp/notes.md
           fi
