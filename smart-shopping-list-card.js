@@ -194,7 +194,6 @@ class TodoCoursesEditor extends HTMLElement {
                 <div class="summary">${this._escapeHtml(item.summary)}</div>
                 <div class="meta">
                   ${item.due ? `<span class="badge due">📅 ${this._escapeHtml(item.due)}</span>` : ""}
-                  ${item.description ? `<span class="badge desc">${this._escapeHtml(item.description)}</span>` : ""}
                 </div>
               </div>
               <button class="icon-btn edit-btn" data-expand="${this._escapeHtml(item.uid || item.summary)}" title="Éditer tous les attributs">✏️</button>
