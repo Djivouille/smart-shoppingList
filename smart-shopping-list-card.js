@@ -12,6 +12,7 @@ class TodoCoursesEditor extends HTMLElement {
     };
     this._items = [];
     this._expandedUid = null;
+    this._completedOpen = false;
     this._loading = false;
   }
 
@@ -392,7 +393,7 @@ class TodoCoursesEditor extends HTMLElement {
         <div class="items-list">
           ${itemsHtml || "<p>Aucun élément dans la liste.</p>"}
           ${this.config.hide_completed || !completedItems.length ? "" : `
-          <details class="completed-section">
+          <details class="completed-section"${this._completedOpen ? " open" : ""}>
             <summary>Terminés (${completedItems.length})</summary>
             ${completedHtml}
           </details>
@@ -406,6 +407,12 @@ class TodoCoursesEditor extends HTMLElement {
 
   _bindEvents() {
     const root = this.shadowRoot;
+    const completedSection = root.querySelector(".completed-section");
+    if (completedSection) {
+      completedSection.addEventListener("toggle", () => {
+        this._completedOpen = completedSection.open;
+      });
+    }
     const addForm = root.getElementById("addForm");
     if (addForm) {
       addForm.onsubmit = (e) => {
